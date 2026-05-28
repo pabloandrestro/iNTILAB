@@ -1,0 +1,6 @@
+{
+  "name": "INTILAB - Centro de Innovación",
+  "description": "Portal interactivo y asesor de innovación del Centro de Innovación INTILAB (La Serena - Valparaíso), que agrupa empresas líderes y potencia el ecosistema tecnológico, creativo y de sustentabilidad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
