@@ -18,6 +18,9 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
 
   const [submitted, setSubmitted] = useState(false);
   const [messagesHistory, setMessagesHistory] = useState<ContactMessage[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   // Update subject if prop changes (e.g., pre-selecting from Partner card)
   useEffect(() => {
@@ -38,31 +41,73 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
     }
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (formData.name && formData.email && formData.message) {
-      const newMessage: ContactMessage = {
-        id: `msg-${Date.now()}`,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        company: formData.company,
-        subject: formData.subject,
-        message: formData.message,
-        date: new Date().toLocaleDateString("es-CL", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
-        })
-      };
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+    
+    if (!formData.name || formData.name.trim().length < 2) {
+      newErrors.name = "El nombre es obligatorio y debe tener al menos 2 caracteres.";
+    }
 
-      const updated = [newMessage, ...messagesHistory];
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email || !emailRegex.test(formData.email.trim())) {
+      newErrors.email = "Debe ingresar un correo electrónico con formato válido (ejemplo@dominio.cl).";
+    }
+
+    if (!formData.subject || formData.subject.trim().length === 0) {
+      newErrors.subject = "Por favor, seleccione o indique el asunto de su consulta.";
+    }
+
+    if (!formData.message || formData.message.trim().length < 10) {
+      newErrors.message = "Su mensaje de propuesta debe constar de al menos 10 caracteres explicativos.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(false);
+    setServerError(null);
+
+    // 1. Client-Side Validation
+    if (!validateForm()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // 2. Server-Side Submission & Validation
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        // If server validation failed
+        if (data.errors) {
+          setErrors(data.errors);
+        } else {
+          setServerError(data.error || "Ocurrió un error inesperado al validar el formulario.");
+        }
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Successful Submission
+      const savedMessage = data.messageData as ContactMessage;
+      const updated = [savedMessage, ...messagesHistory];
       setMessagesHistory(updated);
       localStorage.setItem("intilab_contact_messages", JSON.stringify(updated));
 
       setSubmitted(true);
+      setErrors({});
       setFormData({
         name: "",
         email: "",
@@ -72,10 +117,16 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
         message: ""
       });
 
-      // Clear success badge after 6 seconds
+      // Clear success badge after 8 seconds
       setTimeout(() => {
         setSubmitted(false);
-      }, 6000);
+      }, 8000);
+
+    } catch (err: any) {
+      console.error(err);
+      setServerError("Fallo en la comunicación con el servidor. Por favor, intente más tarde.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -183,8 +234,15 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
 
           {submitted && (
             <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 rounded-xl flex items-center space-x-3 text-xs sm:text-sm">
-              <CheckCircle className="h-5 w-5 shrink-0" />
+              <CheckCircle className="h-5 w-5 shrink-0 animate-bounce" />
               <span>¡Tu mensaje ha sido registrado exitosamente en INTILAB! Nos comunicaremos contigo a la brevedad.</span>
+            </div>
+          )}
+
+          {serverError && (
+            <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs sm:text-sm">
+              <p className="font-bold">Error de envío:</p>
+              <p>{serverError}</p>
             </div>
           )}
 
@@ -195,24 +253,38 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
                 <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Nombre Completo *</label>
                 <input
                   type="text"
-                  required
+                  disabled={isSubmitting}
                   placeholder="Tu nombre aquí"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-slate-50 focus:bg-white border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35 rounded-xl px-4 py-2.5 text-xs outline-none transition"
+                  className={`w-full bg-slate-50 focus:bg-white border rounded-xl px-4 py-2.5 text-xs outline-none transition ${
+                    errors.name 
+                      ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500/30" 
+                      : "border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35"
+                  }`}
                 />
+                {errors.name && (
+                  <p className="text-[10px] text-red-500 mt-1 font-semibold">{errors.name}</p>
+                )}
               </div>
 
               <div className="space-y-1">
                 <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Correo Electrónico *</label>
                 <input
-                  type="email"
-                  required
+                  type="text"
+                  disabled={isSubmitting}
                   placeholder="nombre@correo.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full bg-slate-50 focus:bg-white border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35 rounded-xl px-4 py-2.5 text-xs outline-none transition"
+                  className={`w-full bg-slate-50 focus:bg-white border rounded-xl px-4 py-2.5 text-xs outline-none transition ${
+                    errors.email 
+                      ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500/30" 
+                      : "border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35"
+                  }`}
                 />
+                {errors.email && (
+                  <p className="text-[10px] text-red-500 mt-1 font-semibold">{errors.email}</p>
+                )}
               </div>
             </div>
 
@@ -221,6 +293,7 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
                 <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Teléfono (opcional)</label>
                 <input
                   type="tel"
+                  disabled={isSubmitting}
                   placeholder="+56 9 1234 5678"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -232,6 +305,7 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
                 <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Empresa / Institución (opcional)</label>
                 <input
                   type="text"
+                  disabled={isSubmitting}
                   placeholder="Nombre de tu organización"
                   value={formData.company}
                   onChange={(e) => setFormData({ ...formData, company: e.target.value })}
@@ -243,9 +317,14 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
             <div className="space-y-1">
               <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Asunto del Contacto *</label>
               <select
+                disabled={isSubmitting}
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                className="w-full bg-slate-50 focus:bg-white border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35 rounded-xl px-4 py-2.5 text-xs outline-none transition"
+                className={`w-full bg-slate-50 focus:bg-white border rounded-xl px-4 py-2.5 text-xs outline-none transition cursor-pointer ${
+                  errors.subject 
+                    ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500/30" 
+                    : "border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35"
+                }`}
               >
                 <option value="Consulta General">Consulta General</option>
                 <option value="Solicitar Cotización WCubo">Solicitar Cotización WCubo</option>
@@ -253,26 +332,46 @@ export default function ContactForm({ initialSubject = "" }: ContactProps) {
                 <option value="Proponer Alianza de Innovación">Proponer Alianza de Innovación</option>
                 <option value="Postular Profesional / Emprendedor">Postular Profesional / Emprendedor</option>
               </select>
+              {errors.subject && (
+                <p className="text-[10px] text-red-500 mt-1 font-semibold">{errors.subject}</p>
+              )}
             </div>
 
             <div className="space-y-1">
               <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Mensaje de la Propuesta *</label>
               <textarea
-                required
+                disabled={isSubmitting}
                 rows={4}
                 placeholder="Escribe los detalles aquí, cuéntanos sobre tu proyecto, plazos, requerimientos o inquietudes..."
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                className="w-full bg-slate-50 focus:bg-white border border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35 rounded-xl px-4 py-2.5 text-xs outline-none transition resize-none leading-relaxed"
+                className={`w-full bg-slate-50 focus:bg-white border rounded-xl px-4 py-2.5 text-xs outline-none transition resize-none leading-relaxed ${
+                  errors.message 
+                    ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-500/30" 
+                    : "border-slate-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/35"
+                }`}
               />
+              {errors.message && (
+                <p className="text-[10px] text-red-500 mt-1 font-semibold">{errors.message}</p>
+              )}
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2"
+              disabled={isSubmitting}
+              className="w-full py-3 bg-amber-500 hover:bg-amber-600 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2"
             >
-              <Send className="h-4 w-4" />
-              Enviar Mensaje Directo
+              {isSubmitting ? (
+                <>
+                  <span className="h-4 w-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></span>
+                  <span>Procesando solicitud...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4" />
+                  <span>Enviar Mensaje Directo</span>
+                </>
+              )}
             </button>
 
           </form>

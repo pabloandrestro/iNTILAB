@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
 import { TEAM_MEMBERS } from "../data";
 import { Award, Compass, Eye, HeartHandshake, User, Briefcase, Quote } from "lucide-react";
+// @ts-ignore
+import intilabLogo from "../assets/images/intilab_logo_1779931542520.png";
 
 export default function AboutUs() {
   const values = [
@@ -33,7 +35,15 @@ export default function AboutUs() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       
       {/* Intro section */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
+      <div className="text-center max-w-3xl mx-auto mb-16 flex flex-col items-center">
+        <div className="h-24 w-24 bg-white rounded-full p-2.5 shadow-[0_10px_30px_rgba(245,158,11,0.15)] flex items-center justify-center border border-slate-100 mb-6 transition-transform hover:scale-105 duration-300">
+          <img 
+            src={intilabLogo} 
+            alt="INTILAB Logo de Innovación" 
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-contain select-none filter drop-shadow-sm"
+          />
+        </div>
         <span className="text-xs uppercase tracking-widest text-amber-600 font-mono font-bold bg-amber-500/10 px-3.5 py-1.5 rounded-full border border-amber-500/20">
           Nosotros
         </span>

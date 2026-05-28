@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Mail, Phone, MapPin, CheckCircle, Send, Globe, Sun } from "lucide-react";
+import { Mail, Phone, MapPin, CheckCircle, Send, Globe } from "lucide-react";
+// @ts-ignore
+import intilabLogo from "../assets/images/intilab_logo_1779931542520.png";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -53,11 +55,16 @@ export default function Footer() {
           
           {/* Brand & Mission column */}
           <div className="md:col-span-1.5 space-y-4">
-            <div className="flex items-center space-x-2.5">
-              <div className="p-2 bg-amber-500 rounded-lg text-slate-900">
-                <Sun className="h-5 w-5" />
+            <div className="flex items-center space-x-3">
+              <div className="h-12 w-12 bg-white rounded-full p-1.5 flex items-center justify-center shadow-lg transition-transform hover:scale-105">
+                <img 
+                  src={intilabLogo} 
+                  alt="INTILAB Logo de Innovación" 
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-contain select-none"
+                />
               </div>
-              <span className="font-display text-xl font-bold tracking-tight text-white">INTILAB</span>
+              <span className="font-display text-xl font-extrabold tracking-tight text-white">INTILAB</span>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
               Agrupación sinérgica de emprendedores y empresas chilenas líderes dedicados al diseño, desarrollo e implementación de proyectos de tecnología, arquitectura inmersiva y sustentabilidad ambiental.

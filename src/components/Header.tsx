@@ -1,5 +1,7 @@
 import { motion } from "motion/react";
 import { Sun, ShieldAlert, Award, Network, MessageSquareShare } from "lucide-react";
+// @ts-ignore
+import intilabLogo from "../assets/images/intilab_logo_1779931542520.png";
 
 interface HeaderProps {
   activeTab: string;
@@ -24,20 +26,25 @@ export default function Header({ activeTab, setActiveTab, openBot }: HeaderProps
         <div className="flex justify-between items-center h-20">
           
           {/* Logo & Brand */}
-          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveTab("inicio")}>
-            <div className="relative p-2.5 bg-amber-500 rounded-xl text-slate-900 shadow-md flex items-center justify-center">
-              <Sun className="h-6 w-6 animate-pulse" />
-              <div className="absolute -top-1 -right-1 flex h-3 w-3">
+          <div className="flex items-center space-x-3.5 cursor-pointer group" onClick={() => setActiveTab("inicio")}>
+            <div className="relative h-14 w-14 bg-white rounded-full p-1.5 shadow-[0_4px_20px_rgba(245,158,11,0.15)] flex items-center justify-center transition-all duration-300 transform group-hover:scale-105 border border-slate-100">
+              <img 
+                src={intilabLogo} 
+                alt="INTILAB Logo de Innovación" 
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-contain filter drop-shadow-sm select-none"
+              />
+              <div className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
               </div>
             </div>
             <div>
               <div className="flex items-center space-x-1.5">
-                <span className="font-display text-2xl font-bold tracking-tight text-white">INTILAB</span>
-                <span className="px-1.5 py-0.5 text-[9px] uppercase font-mono tracking-widest bg-amber-500/20 text-amber-400 rounded border border-amber-500/30">CL</span>
+                <span className="font-display text-2xl font-black tracking-tight text-white group-hover:text-amber-400 transition-colors">INTILAB</span>
+                <span className="px-1.5 py-0.5 text-[9px] uppercase font-mono tracking-widest bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 font-bold">CL</span>
               </div>
-              <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">Centro de Innovación</p>
+              <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Centro de Innovación</p>
             </div>
           </div>
 

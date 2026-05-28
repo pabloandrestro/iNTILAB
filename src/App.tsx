@@ -460,6 +460,33 @@ export default function App() {
 
       {/* Common Footer */}
       <Footer />
+
+      {/* Floating WhatsApp Action Widget */}
+      <a
+        href="https://wa.me/56973791502?text=Hola%20INTILAB,%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20sus%20proyectos%20de%20innovaci%C3%B3n."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 z-50 group flex items-center gap-3 cursor-pointer"
+        aria-label="Contactar por WhatsApp"
+      >
+        {/* Hover Tooltip message */}
+        <div className="hidden md:flex bg-white text-slate-900 border border-slate-150 px-4 py-2 rounded-2xl shadow-[0_8px_30px_rgba(15,23,42,0.08)] items-center gap-2 text-xs font-bold font-sans tracking-wide opacity-0 translate-x-3 scale-95 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 transition-all duration-300 transform origin-right">
+          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>¿Tienes dudas? Escríbenos por WhatsApp</span>
+        </div>
+
+        {/* Action Button Icon container with pulse and scale effects */}
+        <div className="relative h-14 w-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-[0_12px_24px_rgba(37,211,102,0.35)] hover:shadow-[0_16px_32px_rgba(37,211,102,0.5)] transform hover:scale-110 active:scale-95 transition-all duration-350 ease-out border-2 border-white/20">
+          
+          {/* External Pulse Ring */}
+          <span className="absolute inset-0 rounded-full bg-[#25D366]/40 animate-ping opacity-60 scale-105 pointer-events-none"></span>
+          
+          {/* Custom Pristine SVG WhatsApp Icon */}
+          <svg className="h-7 w-7 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-2.756 0-4.996 2.24-4.996 4.996 0 .902.24 1.785.698 2.564l-.744 2.716 2.78-.729a4.966 4.966 0 0 0 2.262.549c2.757 0 4.997-2.24 4.997-4.996 0-2.757-2.24-4.996-4.997-4.996zm2.931 7.15c-.114.318-.559.58-.871.65-.285.064-.658.115-1.503-.235-.992-.41-1.631-1.424-1.68-1.492-.05-.067-.403-.535-.403-1.02a1.08 1.08 0 0 1 .336-.8c.114-.117.25-.15.334-.15.084 0 .167.001.238.005.076.004.179-.03.28.213.103.25.352.859.382.923.03.064.05.138.007.221-.042.083-.062.134-.125.208-.063.073-.131.163-.187.219-.063.063-.129.131-.055.258.073.127.327.539.702.873.483.431.889.564 1.016.627.127.063.2.054.275-.033.075-.088.322-.375.408-.501.086-.127.172-.106.29-.062.117.043.743.35.87.413.127.063.212.093.242.146.03.053.03.308-.084.626zM12 2C6.477 2 2 6.477 2 12a9.96 9.96 0 0 0 1.543 5.281l-1.01 3.693 3.791-.994A9.954 9.954 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.25a8.21 8.21 0 0 1-4.186-1.144l-.3-.178-2.254.591.597-2.185-.195-.311A8.204 8.204 0 0 1 3.75 12c0-4.549 3.701-8.25 8.25-8.25s8.25 3.701 8.25 8.25-3.701 8.25-8.25 8.25z" fillRule="evenodd" />
+          </svg>
+        </div>
+      </a>
     </div>
   );
 }

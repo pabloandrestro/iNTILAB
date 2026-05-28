@@ -47,9 +47,11 @@ export interface NewsArticle {
   summary: string;
   fullText: string;
   date: string;
-  category: "Tecnología" | "Sustentabilidad" | "Ecosistema" | "Institucional";
+  category: "Tecnología" | "Sustentabilidad" | "Ecosistema" | "Institucional" | string;
   imageUrl: string;
   readTime: string;
+  tags?: string[];
+  published?: boolean;
 }
 
 export interface GalleryItem {
